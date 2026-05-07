@@ -271,10 +271,45 @@ def betterEvaluationFunction(currentGameState: GameState):
     Your extreme ghost-hunting, pellet-nabbing, food-gobbling, unstoppable
     evaluation function (question 5).
 
-    DESCRIPTION: <write something here so we know what you did>
+    DESCRIPTION: 
+    This function starts with the game score and adds a bonus for the proximity of 
+    the closest food pellet (1/distance). It penalizes being near active ghosts 
+    while rewarding chasing scared ghosts. Finally, it subtracts penalties for 
+    the total count of remaining food and capsules to keep Pacman moving.
     """
     "*** YOUR CODE HERE ***"
-    util.raiseNotDefined()
+    pos = currentGameState.getPacmanPosition()
+    food = currentGameState.getFood()
+    ghostStates = currentGameState.getGhostStates()
+    scaredTimes = [ghostState.scaredTimer for ghostState in ghostStates]
+
+    score = currentGameState.getScore()
+
+    # Food bonus
+    foodList = food.asList()
+    if foodList:
+        minFoodDist = min([manhattanDistance(pos, f) for f in foodList])
+        score += 1.0 / minFoodDist
+
+    # Ghost behavior
+    for i, ghost in enumerate(ghostStates):
+        dist = manhattanDistance(pos, ghost.getPosition())
+        if scaredTimes[i] > 0:
+            # Reward chasing scared ghosts
+            score += 10.0 / (dist + 1)
+        else:
+            # Penalize proximity to active ghosts
+            if dist < 2:
+                score -= 1000
+            else:
+                score -= 2.0 / (dist + 1)
+
+    # Quantity penalty (encourage clearing the board)
+    score -= 4 * len(foodList)
+    score -= 20 * len(currentGameState.getCapsules())
+
+    return score
+
 
 # Abbreviation
 better = betterEvaluationFunction
