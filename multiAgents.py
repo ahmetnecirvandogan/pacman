@@ -241,7 +241,30 @@ class ExpectimaxAgent(MultiAgentSearchAgent):
         legal moves.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        def expectimax(state, depth, agentIndex):
+            if state.isWin() or state.isLose() or depth == self.depth:
+                return self.evaluationFunction(state)
+
+            numAgents = state.getNumAgents()
+            actions = state.getLegalActions(agentIndex)
+            if not actions:
+                return self.evaluationFunction(state)
+
+            nextAgent = (agentIndex + 1) % numAgents
+            nextDepth = depth + (1 if nextAgent == 0 else 0)
+
+            # Recursive step
+            values = [expectimax(state.generateSuccessor(agentIndex, action), nextDepth, nextAgent) for action in actions]
+            
+            if agentIndex == 0:  # Pacman (Max)
+                return max(values)
+            else:  # Ghost (Chance Node)
+                return sum(values) / len(values)
+
+        # Top-level: Return the action that maximizes the expected value
+        actions = gameState.getLegalActions(0)
+        return max(actions, key=lambda x: expectimax(gameState.generateSuccessor(0, x), 0, 1))
+
 
 def betterEvaluationFunction(currentGameState: GameState):
     """
